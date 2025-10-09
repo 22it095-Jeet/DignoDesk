@@ -1,0 +1,12 @@
+{% if lab_tests %}
+    {% for test in lab_tests %}
+        <label>
+            <input type="checkbox" name="tests" value="{{ test.id }}" id="test-{{ test.id }}">
+            {{ test.master_test.name }} - ₹{{ test.price }}
+        </label>
+    {% endfor %}
+{% else %}
+    <p class="text-muted">Please select a lab to see available tests.</p>
+{% endif %}
+
+

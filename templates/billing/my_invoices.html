@@ -1,0 +1,45 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+  <a href="{% url 'users:patient-dashboard' %}">Patient Dashboard</a>
+  <a href="{% url 'users:patient-profile' %}">My Profile</a>
+  <a href="{% url 'users:patient-appointments' %}">My Appointments</a>
+  <a href="{% url 'billing:my-invoices-web' %}">My Invoices</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>My Invoices</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Appointment</th>
+        <th>Issued</th>
+        <th>Status</th>
+        <th>Amount</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr>
+        <td>{{ inv.id }}</td>
+        <td>{{ inv.appointment.id }}</td>
+        <td>{{ inv.issued_at }}</td>
+        <td>{{ inv.status }}</td>
+        <td>{{ inv.amount }}</td>
+        <td>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'web-invoice-download' inv.id %}">Download</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No invoices</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<a href="{% url 'users:patient-dashboard' %}">Back to Dashboard</a>
+{% endblock %}
+
+

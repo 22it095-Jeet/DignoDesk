@@ -1,0 +1,46 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+  <a href="{% url 'users:lab-dashboard' %}">Lab Dashboard</a>
+  <a href="{% url 'users:lab-profile' %}">Manage Profile</a>
+  <a href="{% url 'users:lab-appointments-web' %}">Manage Appointments</a>
+  <a href="{% url 'users:lab-samples' %}">Manage Samples & Results</a>
+  <a href="{% url 'lab_work:manage_lab_tests' %}">Manage Tests Offered</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Enter Results - Report {{ report.report_id }}</h2>
+  <p>Patient: {{ report.sample.appointment.patient.get_full_name|default:report.sample.appointment.patient.username }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+    <table class="table">
+      <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th><th>Reference Range</th><th>Abnormal?</th><th>Delete</th></tr></thead>
+      <tbody>
+        {% for form in formset %}
+        <tr>
+          <td>
+            {{ form.parameter_name }}
+            {% if form.parameter_name.errors %}
+              <div class="text-danger small">{{ form.parameter_name.errors|striptags }}</div>
+            {% endif %}
+          </td>
+          <td>{{ form.value }}</td>
+          <td>{{ form.unit }}</td>
+          <td>{{ form.reference_range }}</td>
+          <td>{{ form.is_abnormal }}</td>
+          {% if form.DELETE %}<td>{{ form.DELETE }}</td>{% else %}<td></td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="submit" class="btn-primary">Save Results</button>
+  </form>
+</div>
+<a href="{% url 'users:lab-dashboard' %}">Back to Dashboard</a>
+{% endblock %}
+
+
+

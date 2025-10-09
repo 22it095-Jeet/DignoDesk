@@ -1,0 +1,78 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+  <a href="{% url 'users:lab-dashboard' %}">Lab Dashboard</a>
+  <a href="{% url 'users:lab-profile' %}">Manage Profile</a>
+  <a href="{% url 'users:lab-appointments-web' %}">Manage Appointments</a>
+  <a href="{% url 'users:lab-samples' %}">Manage Samples & Results</a>
+  <a href="{% url 'lab_work:manage_lab_tests' %}">Manage Tests Offered</a>
+{% endblock %}
+
+{% block content %}
+ <div class="card">
+ <h2>Manage Samples & Results</h2>
+ <table class="table">
+   <thead>
+     <tr>
+       <th>#</th>
+       <th>Sample</th>
+       <th>Status</th>
+       <th>Actions</th>
+     </tr>
+   </thead>
+   <tbody>
+     {% for s in samples %}
+     <tr>
+       <td>{{ s.id }}</td>
+       <td>
+         <div><strong>ID:</strong> {{ s.sample_id }}</div>
+         <div><strong>Patient:</strong> {{ s.appointment.patient.get_full_name|default:s.appointment.patient.username }}</div>
+         <div><strong>Tests:</strong>
+           {% for t in s.appointment.tests.all %}
+             {{ t.master_test.name }}{% if not forloop.last %}, {% endif %}
+           {% empty %}No tests listed{% endfor %}
+         </div>
+       </td>
+       <td>
+         <form hx-post="{% url 'lab_work:sample-status' s.sample_id %}" hx-target="#status-msg-{{ s.id }}" hx-swap="outerHTML">
+           {% csrf_token %}
+           <select name="status" class="form-select form-select-sm">
+             <option{% if s.status == 'Pending Collection' %} selected{% endif %}>Pending Collection</option>
+             <option{% if s.status == 'Collected' %} selected{% endif %}>Collected</option>
+             <option{% if s.status == 'Processing' %} selected{% endif %}>Processing</option>
+             <option{% if s.status == 'Completed' %} selected{% endif %}>Completed</option>
+           </select>
+           <button type="submit" class="btn btn-sm btn-primary mt-2">Update</button>
+         </form>
+         <div id="status-msg-{{ s.id }}"></div>
+       </td>
+       <td>
+        {% if s.report %}
+            <a class="btn btn-sm btn-success{% if s.status != 'Processing' and s.status != 'Completed' %} disabled{% endif %}"
+               href="{% url 'lab_work:enter-results' s.report.id %}">
+                Add Result
+            </a>
+            <a class="btn btn-sm btn-outline-secondary{% if not s.report.results.all %} disabled{% endif %}"
+               href="{% url 'web-report-view' s.report.id %}">
+                View Report
+            </a>
+            <a class="btn btn-sm btn-outline-primary{% if not s.report.results.all %} disabled{% endif %}"
+               href="{% url 'web-report-download' s.report.id %}">
+                Download PDF
+            </a>
+        {% else %}
+            <a class="btn btn-sm btn-success{% if s.status != 'Processing' and s.status != 'Completed' %} disabled{% endif %}"
+               href="{% url 'lab_work:create-or-open-report' s.sample_id %}">
+                Add Result
+            </a>
+        {% endif %}
+       </td>
+     </tr>
+     {% empty %}
+     <tr><td colspan="4">No samples found.</td></tr>
+     {% endfor %}
+   </tbody>
+ </table>
+ </div>
+ <a href="{% url 'users:lab-dashboard' %}">Back to Dashboard</a>
+ {% endblock %}

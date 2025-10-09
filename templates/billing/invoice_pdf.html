@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Invoice #{{ invoice.id }}</h2>
+<p><strong>Appointment:</strong> {{ appointment.id }} | <strong>Date:</strong> {{ invoice.issued_at }}</p>
+<p><strong>Lab:</strong> {{ appointment.lab.name }} | <strong>Patient:</strong> {{ appointment.patient.get_full_name|default:appointment.patient.username }}</p>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Test</th>
+      <th>Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for lt in tests %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ lt.master_test.name }}</td>
+      <td>{{ lt.price }}</td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <td colspan="2" class="text-end"><strong>Total</strong></td>
+      <td><strong>{{ total|default:appointment.total_amount }}</strong></td>
+    </tr>
+  </tbody>
+</table>
+{% endblock %}

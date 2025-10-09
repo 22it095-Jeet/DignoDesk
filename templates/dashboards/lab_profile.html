@@ -1,0 +1,226 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+  <a href="{% url 'users:lab-dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
+  <a href="{% url 'users:lab-profile' %}" class="active"><i class="fas fa-building me-2"></i>Lab Profile</a>
+  <a href="{% url 'users:lab-appointments-web' %}"><i class="fas fa-calendar-check me-2"></i>Appointments</a>
+  <a href="{% url 'users:lab-samples' %}"><i class="fas fa-vial me-2"></i>Samples & Results</a>
+  <a href="{% url 'lab_work:manage_lab_tests' %}"><i class="fas fa-flask me-2"></i>Manage Tests</a>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Header Section -->
+    <div class="profile-header lab-header">
+        <div class="profile-avatar lab-avatar">
+            <i class="fas fa-hospital"></i>
+        </div>
+        <div class="profile-info">
+            <h1>{{ lab.name|default:"Laboratory Profile" }}</h1>
+            <p class="profile-subtitle">Laboratory Management</p>
+            <div class="profile-badges">
+                {% if lab.is_verified %}
+                    <span class="badge badge-success"><i class="fas fa-check-circle me-1"></i>Verified Laboratory</span>
+                {% else %}
+                    <span class="badge badge-warning"><i class="fas fa-clock me-1"></i>Pending Verification</span>
+                {% endif %}
+                {% if lab.offers_home_collection %}
+                    <span class="badge badge-info"><i class="fas fa-home me-1"></i>Home Collection Available</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Form Card -->
+    <div class="profile-form-card">
+        <div class="card-header">
+            <h3><i class="fas fa-edit me-2"></i>Laboratory Information</h3>
+            <p class="text-muted">Manage your laboratory details and services</p>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="profile-form">
+            {% csrf_token %}
+            
+            <!-- Basic Information Section -->
+            <div class="form-section">
+                <h4><i class="fas fa-hospital me-2"></i>Laboratory Details</h4>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="{{ form.name.id_for_label }}">
+                            <i class="fas fa-building me-2"></i>Laboratory Name
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="error-message">{{ form.name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="{{ form.phone_number.id_for_label }}">
+                            <i class="fas fa-phone me-2"></i>Contact Number
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            <div class="error-message">{{ form.phone_number.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Section -->
+            <div class="form-section">
+                <h4><i class="fas fa-map-marker-alt me-2"></i>Laboratory Address</h4>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="{{ form.address_line.id_for_label }}">
+                            <i class="fas fa-home me-2"></i>Address Line
+                        </label>
+                        {{ form.address_line }}
+                        {% if form.address_line.errors %}
+                            <div class="error-message">{{ form.address_line.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.city.id_for_label }}">
+                            <i class="fas fa-city me-2"></i>City
+                        </label>
+                        {{ form.city }}
+                        {% if form.city.errors %}
+                            <div class="error-message">{{ form.city.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.district.id_for_label }}">
+                            <i class="fas fa-map me-2"></i>District
+                        </label>
+                        {{ form.district }}
+                        {% if form.district.errors %}
+                            <div class="error-message">{{ form.district.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.state.id_for_label }}">
+                            <i class="fas fa-flag me-2"></i>State
+                        </label>
+                        {{ form.state }}
+                        {% if form.state.errors %}
+                            <div class="error-message">{{ form.state.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.pincode.id_for_label }}">
+                            <i class="fas fa-mail-bulk me-2"></i>Pincode
+                        </label>
+                        {{ form.pincode }}
+                        {% if form.pincode.errors %}
+                            <div class="error-message">{{ form.pincode.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- License & Services Section -->
+            <div class="form-section">
+                <h4><i class="fas fa-certificate me-2"></i>License & Services</h4>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="{{ form.license_document.id_for_label }}">
+                            <i class="fas fa-file-pdf me-2"></i>License Document
+                        </label>
+                        <div class="file-upload-container">
+                            {{ form.license_document }}
+                            {% if lab.license_document %}
+                                <div class="current-file">
+                                    <i class="fas fa-file-check me-2"></i>
+                                    <span>Current: {{ lab.license_document.name|default:"License uploaded" }}</span>
+                                    <a href="{{ lab.license_document.url }}" target="_blank" class="btn-link">
+                                        <i class="fas fa-external-link-alt me-1"></i>View
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if form.license_document.errors %}
+                            <div class="error-message">{{ form.license_document.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <div class="checkbox-container">
+                            {{ form.offers_home_collection }}
+                            <label for="{{ form.offers_home_collection.id_for_label }}" class="checkbox-label">
+                                <i class="fas fa-home me-2"></i>We offer home collection services
+                                <span class="checkbox-description">Enable this if your laboratory provides sample collection at patient's home</span>
+                            </label>
+                        </div>
+                        {% if form.offers_home_collection.errors %}
+                            <div class="error-message">{{ form.offers_home_collection.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lab Statistics (Read-only) -->
+            {% if lab %}
+            <div class="form-section">
+                <h4><i class="fas fa-chart-bar me-2"></i>Laboratory Statistics</h4>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h5>Member Since</h5>
+                            <p>{{ lab.created_at|date:"F Y" }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h5>Verification Status</h5>
+                            <p>{% if lab.is_verified %}Verified{% else %}Pending{% endif %}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h5>Home Collection</h5>
+                            <p>{% if lab.offers_home_collection %}Available{% else %}Not Available{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Update Laboratory Profile
+                </button>
+                <a href="{% url 'users:lab-dashboard' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+

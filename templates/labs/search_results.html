@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Labs in {{ city|default:"All Cities" }}</h1>
+
+<form method="GET" action="{% url 'labs:search_labs' %}">
+  <input type="text" name="city" value="{{ city }}" placeholder="Enter city to find labs">
+  <button type="submit">Search</button>
+  <a class="btn" href="{% url 'users:patient-dashboard' %}">Back</a>
+</form>
+
+<ul>
+  {% for lab in labs %}
+    <li>
+      <strong>{{ lab.name }}</strong><br>
+      {{ lab.address_line }}, {{ lab.city }}, {{ lab.district }}, {{ lab.state }} - {{ lab.pincode }}<br>
+      Phone: {{ lab.phone_number }}
+    </li>
+  {% empty %}
+    <li>No labs found.</li>
+  {% endfor %}
+  </ul>
+{% endblock %}
+
+

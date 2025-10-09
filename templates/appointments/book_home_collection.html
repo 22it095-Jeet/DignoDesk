@@ -1,0 +1,241 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+    <a href="{% url 'users:patient-dashboard' %}">Dashboard</a>
+    <a href="{% url 'users:patient-profile' %}">My Profile</a>
+    <a href="{% url 'users:patient-appointments' %}">My Appointments</a>
+    <a href="{% url 'billing:my-invoices-web' %}">My Invoices</a>
+    <a href="{% url 'appointments:book-home-collection' %}">Book Home Collection</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Book Home Sample Collection</h2>
+    <p class="text-muted">Schedule a home visit for sample collection from participating labs.</p>
+    
+    <form method="post" id="homeCollectionForm">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.lab.id_for_label }}">Select Lab:</label>
+            {{ form.lab }}
+            {% if form.lab.errors %}
+                <div class="error-message">{{ form.lab.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label>Available Tests:</label>
+            <div id="testList" class="test-checkboxes">
+                <p class="text-muted">Please select a lab first to view available tests.</p>
+            </div>
+            {% if form.tests.errors %}
+                <div class="error-message">{{ form.tests.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.preferred_datetime.id_for_label }}">Preferred Date & Time:</label>
+            {{ form.preferred_datetime }}
+            <small class="form-text text-muted">{{ form.preferred_datetime.help_text }}</small>
+            {% if form.preferred_datetime.errors %}
+                <div class="error-message">{{ form.preferred_datetime.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <h4>Collection Address</h4>
+        <div class="form-group">
+            <label for="{{ form.address_line.id_for_label }}">Address Line:</label>
+            {{ form.address_line }}
+            {% if form.address_line.errors %}
+                <div class="error-message">{{ form.address_line.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.city.id_for_label }}">City:</label>
+                {{ form.city }}
+                {% if form.city.errors %}
+                    <div class="error-message">{{ form.city.errors.0 }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.district.id_for_label }}">District:</label>
+                {{ form.district }}
+                {% if form.district.errors %}
+                    <div class="error-message">{{ form.district.errors.0 }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.state.id_for_label }}">State:</label>
+                {{ form.state }}
+                {% if form.state.errors %}
+                    <div class="error-message">{{ form.state.errors.0 }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.pincode.id_for_label }}">Pincode:</label>
+                {{ form.pincode }}
+                {% if form.pincode.errors %}
+                    <div class="error-message">{{ form.pincode.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.notes.id_for_label }}">Additional Notes (Optional):</label>
+            {{ form.notes }}
+            {% if form.notes.errors %}
+                <div class="error-message">{{ form.notes.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Request Home Collection</button>
+            <a href="{% url 'users:patient-dashboard' %}" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const labSelect = document.getElementById('{{ form.lab.id_for_label }}');
+    const testList = document.getElementById('testList');
+    const form = document.getElementById('homeCollectionForm');
+    
+    labSelect.addEventListener('change', function() {
+        const labId = this.value;
+        if (labId) {
+            testList.innerHTML = '<p>Loading tests...</p>';
+            
+            fetch('{% url "appointments:get_tests_for_lab" 0 %}'.replace('/0/', '/' + labId + '/'))
+                .then(response => response.text())
+                .then(html => {
+                    testList.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error fetching tests:', error);
+                    testList.innerHTML = '<p class="error-message">Error loading tests. Please try again.</p>';
+                });
+        } else {
+            testList.innerHTML = '<p class="text-muted">Please select a lab first to view available tests.</p>';
+        }
+    });
+    
+    // Form validation before submission
+    form.addEventListener('submit', function(e) {
+        const selectedLab = labSelect.value;
+        const selectedTests = testList.querySelectorAll('input[type="checkbox"]:checked');
+        
+        if (!selectedLab) {
+            e.preventDefault();
+            alert('Please select a lab.');
+            return false;
+        }
+        
+        if (selectedTests.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one test.');
+            return false;
+        }
+        
+        return true;
+    });
+});
+</script>
+
+<style>
+    /* General Form Styling */
+    .card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+    }
+    .card p.text-muted {
+        margin-bottom: 25px;
+    }
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #555;
+    }
+    input[type="text"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background-color: #fff;
+        transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #3d84a8; /* Primary Blue Accent */
+        box-shadow: 0 0 0 2px rgba(61, 132, 168, 0.2);
+    }
+    
+    /* Two-Column Layout for Address Fields */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+    
+    /* Test Selection Box */
+    .test-checkboxes {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        padding: 1rem;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+    }
+    .test-checkboxes label {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-weight: normal;
+    }
+    .test-checkboxes input[type="checkbox"] {
+        margin-right: 0.75rem;
+        height: 1.1em;
+        width: 1.1em;
+    }
+    
+    /* Error Message Styling */
+    .error-message {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    
+    /* Action Buttons */
+    .form-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    /* Note: .btn-primary is already styled in base_dashboard.html */
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 0.6rem 1.2rem;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        display: inline-block;
+        text-align: center;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        color: white;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+    <a href="{% url 'users:patient-profile' %}">My Profile</a>
+    <a href="{% url 'users:patient-appointments' %}">My Appointments</a>
+    <a href="{% url 'billing:my-invoices-web' %}">My Invoices</a>
+    <a href="{% url 'appointments:book-home-collection' %}">Book Home Collection</a>
+{% endblock %}
+
+{% block content %}
+<h1 class="welcome-title">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+<hr>
+
+<div class="card">
+    <h2>Book a New Appointment</h2>
+    <form method="GET" action="{% url 'users:patient-dashboard' %}" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="query" class="form-control" placeholder="Search labs by name, city, or district..." value="{{ request.GET.query }}">
+            <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+    </form>
+
+    <div class="lab-list-container" style="max-height: 500px; overflow-y: auto; padding-right: 15px;">
+        {% for lab in labs %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ lab.name }}</h5>
+                    <p class="card-text mb-1">
+                        <strong>Owner:</strong> {{ lab.owner.get_full_name }}<br>
+                        <strong>Address:</strong> {{ lab.address_line }}, {{ lab.city }}, {{ lab.district }}, {{ lab.state }} - {{ lab.pincode }}<br>
+                        <strong>Contact:</strong> {{ lab.phone_number }}
+                    </p>
+                    <button type="button" class="btn btn-success" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#bookingModal"
+                            data-lab-id="{{ lab.id }}"
+                            data-lab-name="{{ lab.name }}">
+                        View Tests & Book
+                    </button>
+                </div>
+            </div>
+        {% empty %}
+            <p>No labs found that match your search.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<h2 class="section-title">Home Collection Requests</h2>
+<table class="table">
+  <thead><tr><th>#</th><th>Lab</th><th>Tests</th><th>Preferred Date/Time</th><th>Status</th><th>Address</th></tr></thead>
+  <tbody>
+    {% for hc in home_collections %}
+    <tr>
+      <td>{{ hc.id }}</td>
+      <td>{{ hc.lab.name }}</td>
+      <td>
+        {% with hc.tests.all as t %}
+          {% for test in t %}
+            {{ test.master_test.name }}{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            -
+          {% endfor %}
+        {% endwith %}
+      </td>
+      <td>{{ hc.preferred_datetime }}</td>
+      <td>
+        <span class="badge 
+          {% if hc.status == 'Requested' %}badge-warning
+          {% elif hc.status == 'Scheduled' %}badge-info
+          {% elif hc.status == 'Completed' %}badge-success
+          {% elif hc.status == 'Cancelled' %}badge-secondary
+          {% elif hc.status == 'Rejected' %}badge-danger
+          {% endif %}">
+          {{ hc.status }}
+        </span>
+      </td>
+      <td>{{ hc.address_line }}, {{ hc.city }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No home collection requests</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="section-title">Upcoming / Past Appointments</h2>
+<table class="table">
+  <thead><tr><th>#</th><th>Lab</th><th>Tests</th><th>Date/Time</th><th>Status</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for a in appointments %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ a.lab.name }}</td>
+      <td>
+        {% with a.tests.all as t %}
+          {% for test in t %}
+            {{ test.master_test.name }}{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            -
+          {% endfor %}
+        {% endwith %}
+      </td>
+      <td>{{ a.appointment_datetime }}</td>
+      <td>{{ a.status }}</td>
+      <td>{{ a.total_amount }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No appointments</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="section-title">Reports</h2>
+<table class="table">
+  <thead><tr><th>#</th><th>Report ID</th><th>Generated</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for r in reports %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.report_id }}</td>
+      <td>{{ r.generated_at }}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'web-report-view' r.id %}">View Report</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'web-report-download' r.id %}">Download PDF</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No reports</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- Booking Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Book Appointment at <span id="modalLabName"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form method="POST" action="{% url 'users:patient-dashboard' %}">
+          {% csrf_token %}
+          <input type="hidden" name="lab_id" id="modalLabIdInput">
+
+          <div class="mb-3">
+            <strong>Available Tests:</strong>
+            <div id="modalTestListContainer" class="mt-2"><p>Loading tests...</p></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="appointmentDate" class="form-label">Appointment Date/Time</label>
+            <input type="datetime-local" class="form-control" name="appointment_datetime" required>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Confirm Booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var bookingModal = document.getElementById('bookingModal');
+    if (!bookingModal) return;
+    bookingModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var labId = button.getAttribute('data-lab-id');
+        var labName = button.getAttribute('data-lab-name');
+        var modalTitle = bookingModal.querySelector('#modalLabName');
+        var modalLabIdInput = bookingModal.querySelector('#modalLabIdInput');
+        var testListContainer = bookingModal.querySelector('#modalTestListContainer');
+
+        modalTitle.textContent = labName;
+        modalLabIdInput.value = labId;
+        testListContainer.innerHTML = '<p>Loading tests...</p>';
+
+        fetch('{% url "users:get_tests_for_lab" 0 %}'.replace('/0/', '/' + labId + '/'))
+            .then(response => response.text())
+            .then(html => {
+                testListContainer.innerHTML = html;
+            })
+            .catch(error => console.error('Error fetching tests:', error));
+    });
+});
+</script>
+
+<style>
+/* Badge styles for home collection status */
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.badge-warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+.badge-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+.badge-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+.badge-secondary {
+    background-color: #e2e3e5;
+    color: #383d41;
+    border: 1px solid #d6d8db;
+}
+.badge-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-info">
+  <h4>Pending Approval</h4>
+  <p>Welcome, {{ user.first_name|default:user.username }}. Your account is pending verification. An administrator will review your license and approve your account shortly. You will be able to access your dashboard once approved.</p>
+  <p>If you believe this is a mistake, please contact support.</p>
+</div>
+{% endblock %}
+
+

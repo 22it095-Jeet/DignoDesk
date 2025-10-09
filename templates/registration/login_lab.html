@@ -1,0 +1,113 @@
+{% load static %}
+{% block content %}
+<style>
+  html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: Arial, sans-serif;
+  }
+
+  /* Fullscreen background (no blur) */
+  .auth-bg {
+      min-height: 100vh;
+      background: url('{% static "images/lab_login.png" %}') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+  }
+
+  /* Glassmorphism card */
+  .auth-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 32px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      color: #000000;
+      position: relative;
+      z-index: 1;
+  }
+
+  .auth-card h2 { 
+      margin-bottom: 16px; 
+      text-align: center; 
+      font-weight: bold;
+      letter-spacing: 1px;
+  }
+
+  .auth-card input,
+  .auth-card select,
+  .auth-card textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #000000;
+      padding: 10px 12px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      margin-bottom: 12px;
+  }
+
+  .auth-card input::placeholder { color: #000000; }
+
+  .auth-card input:focus,
+  .auth-card select:focus,
+  .auth-card textarea:focus {
+      background: rgba(255,255,255,0.25);
+      border-color: #ffffffaa;
+      outline: none;
+      box-shadow: 0 0 8px rgba(255,255,255,0.4);
+  }
+
+  .auth-card .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.1);
+      color: #010000;
+      border: 1px solid #ffffffaa;
+      padding: 10px 12px;
+      border-radius: 8px;
+      transition: all .3s ease-in-out;
+  }
+
+  .auth-card .btn-primary:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+  }
+
+  .auth-links { text-align: center; margin-top: 16px; }
+  .auth-links a { color: #f0f0f0; text-decoration: none; transition: color .2s; }
+  .auth-links a:hover { text-decoration: underline; color: #fff; }
+
+  .alert { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 8px; border-radius: 6px; margin-bottom: 12px; }
+</style>
+
+<div class="auth-bg">
+  <div class="auth-card">
+    <h2>Laboratory Login</h2>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-success">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+    <div class="auth-links">
+      <a href="{% url 'users:register_lab' %}">New Lab? Register</a>
+      | <a href="{% url 'users:login_patient' %}">Patient Login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

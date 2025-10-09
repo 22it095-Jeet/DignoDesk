@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.myenv/
+myenv/
+.venv/
+
+# Django
+staticfiles/
+media/
+
+# SQLite DBs
+*.sqlite3
+*.sqlite3-journal
+
+# IDE/editor
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Coverage/test
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+test-results/
+
+# Build artifacts
+build/
+dist/
+*.bak
+
+# Environment/secrets
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Node (if any subprojects)
+node_modules/
+
+# Reports and generated files
+reports/
+
+# OS-specific
+.svn/

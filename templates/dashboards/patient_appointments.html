@@ -1,0 +1,98 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+  <a href="{% url 'users:patient-dashboard' %}">Patient Dashboard</a>
+  <a href="{% url 'users:patient-profile' %}">My Profile</a>
+  <a href="{% url 'users:patient-appointments' %}">My Appointments</a>
+  <a href="{% url 'billing:my-invoices-web' %}">My Invoices</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>My Appointments</h2>
+  <table class="table">
+    <thead><tr><th>#</th><th>Lab</th><th>Date/Time</th><th>Status</th><th>Total</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for a in appointments %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td>{{ a.lab.name }}</td>
+        <td>{{ a.appointment_datetime }}</td>
+        <td>
+          <span class="status-badge status-{{ a.status|lower }}">
+            {{ a.status }}
+          </span>
+          {% if a.status == "Rejected" and a.rejection_reason %}
+            <br><small class="text-danger">Reason: {{ a.rejection_reason }}</small>
+          {% endif %}
+        </td>
+        <td>{{ a.total_amount }}</td>
+        <td>
+          {% if a.status == "Pending" or a.status == "Approved" %}
+            <form method="post" action="{% url 'appointments:cancel-appointment-patient' %}" style="display: inline;">
+              {% csrf_token %}
+              <input type="hidden" name="appointment_id" value="{{ a.id }}" />
+              <button class="btn btn-sm btn-warning" type="submit" 
+                      onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                Cancel
+              </button>
+            </form>
+          {% elif a.status == "Rejected" %}
+            <span class="text-muted">Rejected by lab</span>
+          {% elif a.status == "Completed" %}
+            <span class="text-success">Completed</span>
+          {% elif a.status == "Canceled" %}
+            <span class="text-muted">Cancelled</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No appointments</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<a href="{% url 'users:patient-dashboard' %}">Back to Dashboard</a>
+
+<style>
+.status-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.status-pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-approved {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+.status-completed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-rejected {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.status-canceled {
+  background-color: #e2e3e5;
+  color: #383d41;
+}
+
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  border-radius: 0.25rem;
+}
+</style>
+{% endblock %}
+
+

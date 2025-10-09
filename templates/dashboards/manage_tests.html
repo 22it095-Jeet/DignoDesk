@@ -1,0 +1,84 @@
+{% extends "base_dashboard.html" %}
+
+{% block sidebar_links %}
+  <a href="{% url 'users:lab-dashboard' %}">Lab Dashboard</a>
+  <a href="{% url 'users:lab-profile' %}">Manage Profile</a>
+  <a href="{% url 'users:lab-appointments-web' %}">Manage Appointments</a>
+  <a href="{% url 'users:lab-samples' %}">Manage Samples & Results</a>
+  <a href="{% url 'lab_work:manage_lab_tests' %}">Manage Tests Offered</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Manage Tests - {{ lab.name }}</h2>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <h2>Our Offered Services</h2>
+        <table class="table">
+          <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for t in offered_tests %}
+            <tr>
+              <td>{{ t.master_test.name }}</td>
+              <td>{{ t.master_test.category }}</td>
+              <td>{{ t.price }}</td>
+              <td>
+                <form method="post" action="{% url 'lab_work:remove_lab_test' %}" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="lab_test_id" value="{{ t.id }}" />
+                  <button class="btn btn-sm btn-danger" type="submit" 
+                          onclick="return confirm('Are you sure you want to remove this test?')">
+                    Remove
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No services added yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card">
+        <h2>Add New Tests from Catalog</h2>
+        {% for test in available_tests %}
+        <form method="post" class="border rounded p-2 mb-2">
+          {% csrf_token %}
+          <div class="row g-2 align-items-center">
+            <div class="col-6">
+              <strong>{{ test.name }}</strong><br/>
+              <small class="text-muted">{{ test.category }}</small>
+            </div>
+            <input type="hidden" name="master_test_id" value="{{ test.id }}" />
+            <div class="col-4">
+              <input type="number" name="price" class="form-control" placeholder="Enter Price" required />
+            </div>
+            <div class="col-2 text-end">
+              <button type="submit" class="btn-primary btn-sm">Add Test</button>
+            </div>
+          </div>
+        </form>
+        {% empty %}
+          <p>No more tests available to add.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<a href="{% url 'users:lab-dashboard' %}">Back to Dashboard</a>
+
+<style>
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  border-radius: 0.25rem;
+}
+</style>
+{% endblock %}
+
+
