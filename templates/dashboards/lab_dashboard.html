@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block content %}
-<h1 class="welcome-title">Welcome  {{ lab.name }}</h1>
+<h1 class="welcome-title">Welcome in Dignodesk  {{ lab.name }}</h1>
 <hr>
 
 <div class="stat-card-container">
@@ -34,7 +34,7 @@
     <tbody>
       {% for a in pending %}
       <tr>
-        <td>{{ a.id }}</td><td>{{ a.patient.username }}</td><td>{{ a.appointment_datetime }}</td>
+        <td>{{ a.id }}</td><td>{{ a.patient.get_full_name }}</td><td>{{ a.appointment_datetime }}</td>
         <td>
           <form method="post" action="{% url 'appointments:approve' %}">
             {% csrf_token %}
