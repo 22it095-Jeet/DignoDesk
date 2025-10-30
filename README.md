@@ -3,7 +3,7 @@ Dignodesk: A Smart Laboratory Management System
 Developed by: Jeet Patel (22IT095) & Neel Patel (22IT100)
 Institution: Charotar University of Science and Technology, Changa
 Framework: Django (Python)
-Database: PostgreSQL
+Database: SQL Lite
 
 Overview
 
