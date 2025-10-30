@@ -5,7 +5,7 @@ Institution: Charotar University of Science and Technology, Changa
 Framework: Django (Python)
 Database: SQL Lite
 
-Overview
+📖 Overview
 
 Dignodesk is a smart web-based laboratory management system designed to bridge the gap between patients and diagnostic laboratories.
 It provides a user-friendly digital platform where patients can:
@@ -18,7 +18,7 @@ View AI-generated summaries of their medical reports
 
 Laboratories benefit from a dedicated dashboard that simplifies managing appointments, test samples, and patient records, making diagnostics more efficient and accessible.
 
-Objectives
+🎯Objectives
 
 Enable patients to book and manage test appointments online
 
