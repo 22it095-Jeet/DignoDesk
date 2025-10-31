@@ -69,7 +69,6 @@ The project follows the **Django MVT (Model-View-Template)** architecture.
 - Uses a **CustomUser model** for role-based access (Admin, Laboratory, Patient).  
 - A **normalized PostgreSQL database** manages relationships between users, appointments, reports, and feedback.
 
-📘 *(You can insert your System Architecture diagram here.)*
 
 ---
 
