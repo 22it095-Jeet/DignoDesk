@@ -1,106 +1,136 @@
-Dignodesk: A Smart Laboratory Management System
+<h1 align="center">🧠 Dignodesk</h1>
+<h3 align="center">A Smart Laboratory Management System</h3>
 
-Developed by: Jeet Patel (22IT095) & Neel Patel (22IT100)
-Institution: Charotar University of Science and Technology, Changa
-Framework: Django (Python)
-Database: SQL Lite
+<p align="center">
+A comprehensive web application built with <b>Django</b>, connecting patients directly with laboratories — simplifying everything from booking an appointment to understanding the final results.
+</p>
 
-📖 Overview
+---
 
-Dignodesk is a smart web-based laboratory management system designed to bridge the gap between patients and diagnostic laboratories.
-It provides a user-friendly digital platform where patients can:
+## 🚀 Key Features
 
-Book appointments online (in-lab or at-home sample collection)
+The platform is divided into three main modules, each with a dedicated dashboard and unique functionalities.
 
-Access medical reports and billing details
+---
 
-View AI-generated summaries of their medical reports
+### 🧑‍⚕️ Patient Module
 
-Laboratories benefit from a dedicated dashboard that simplifies managing appointments, test samples, and patient records, making diagnostics more efficient and accessible.
+- 🔐 **Secure Authentication:** Email-based login and registration.  
+- 🔍 **Lab Search:** Integrated search bar to find labs by name, city, or district.  
+- 💬 **Modal Booking:** Seamless, single-page booking experience that loads lab tests in a pop-up modal.  
+- 🏠 **At-Home Collection:** A separate workflow for scheduling home sample collections.  
+- 📜 **Full History:** Dashboard to view appointment statuses (Pending, Approved, Rejected), invoices, and downloadable PDF reports.  
+- ❌ **Appointment Cancellation:** Patients can cancel their own appointments anytime.
 
-🎯Objectives
+---
 
-Enable patients to book and manage test appointments online
+### 🔬 Laboratory Module
 
-Allow labs to handle appointments, samples, and reports efficiently
+- 🧾 **Admin Verification:** Labs must be verified by an admin before accessing their dashboard.  
+- 📊 **Analytics Dashboard:** Real-time cards displaying *Today's Revenue*, *Pending Samples*, and *Monthly Appointments*.  
+- 📅 **Appointment Management:** Approve or reject both in-lab and at-home appointments (rejection requires a reason).  
+- 🧪 **Test & Service Management:** Add tests from a master catalog, set custom prices, and remove offered services.  
+- 📄 **Report Generation:** Interface to input results and generate a downloadable PDF report for the patient.
 
-Provide patients access to medical reports, history, and billing
+---
 
-Integrate AI-powered report summarization for easy understanding
+### ✨ Innovative Features
 
-Improve transparency and convenience in healthcare services
+- 🤖 **AI-Powered Summaries:**  
+  On-demand "Get Summary" button that uses the **Google Gemini API** to translate complex reports into easy-to-understand summaries.  
 
-⚙️ System Architecture
+- 🧠 **Smart Scheduling:**  
+  Provides helpful booking tips (e.g., *“Fasting Required”*).  
 
-The system has three key roles:
+- ⭐ **Feedback System:**  
+  Patients can leave ratings and feedback after appointment completion.
 
-Admin:-	Verifies labs, manages master test list
-Laboratory:-	Manages appointments, uploads test results, edits pricing
-Patient:-	Books tests, downloads reports, views billing & report summaries
+---
 
-🔑 Core Modules
+## 🛠️ Technology Stack
 
-User Management & Authentication
-Secure registration/login with role-based access and admin verification.
+| Layer | Technologies Used |
+|:------|:------------------|
+| **Backend** | Python, Django, Django REST Framework |
+| **Database** | PostgreSQL |
+| **Frontend** | HTML5, CSS3, JavaScript |
+| **Dynamic UI** | HTMX (for async interactions like loading tests and AI summaries) |
+| **Styling** | Bootstrap 5 |
+| **PDF Generation** | WeasyPrint |
+| **AI Integration** | Google Gemini API |
+| **Background Tasks** | Celery *(future enhancements like email reminders)* |
 
-Laboratory Management
-Dashboard for managing tests, pricing, appointments, and reports.
+---
 
-Patient & Appointment Management
-Search labs, book appointments, view history, and download PDFs.
+## 🏛️ System Architecture
 
-At-Home Sample Collection
-Book home visits and manage home collection workflows.
+The project follows the **Django MVT (Model-View-Template)** architecture.
 
-Feedback Module
-Collect patient feedback and ratings for labs to ensure quality service.
+- Uses a **CustomUser model** for role-based access (Admin, Laboratory, Patient).  
+- A **normalized PostgreSQL database** manages relationships between users, appointments, reports, and feedback.
 
-AI Integration
-Utilizes Google Gemini API to generate patient-friendly medical report summaries.
+📘 *(You can insert your System Architecture diagram here.)*
 
-🧠 Key Features
+---
 
-Online booking system (lab and home collection)
-Secure role-based access (Admin, Lab, Patient)
-Digital billing and PDF report downloads
-AI-generated medical report summaries
-Feedback system for continuous improvement
-Real-time analytics for labs
+## Installation & Setup
 
-🚀Advantages
+Follow these steps to set up the project locally 👇
 
-Reduces manual work for laboratories
-Provides transparency in billing and test status
-Enhances accessibility for elderly and remote patients
-Improves efficiency with automated workflows
-Offers data-driven insights for labs through analytics
+### 1️: Clone the repository
 
-Installation & Setup
-1️⃣ Clone the Repository
-git clone https://github.com/yourusername/Dignodesk.git
-cd Dignodesk
+```bash
+git clone https://github.com/your-username/dignodesk.git
+cd dignodesk
+```
+### 2: Create and activate a virtual environment
+```bash
+python -m venv myenv
+source myenv/bin/activate  # On Windows: myenv\Scripts\activate
+```
 
-2️⃣ Create Virtual Environment
-python -m venv venv
-source venv/bin/activate    # For Linux/Mac
-venv\Scripts\activate       # For Windows
-
-3️⃣ Install Dependencies
+### 3: 📦 Install dependencies
+```bash
 pip install -r requirements.txt
+```
 
-4️⃣ Setup Database
-
-Create a PostgreSQL database (e.g., dignodesk_db)
-
-Update database settings in settings.py
-
-5️⃣ Run Migrations
+### 4: 🗃️ Run database migrations
+```bash
 python manage.py makemigrations
 python manage.py migrate
+```
 
-6️⃣ Run the Server
+### 5: 👤 Create a superuser (Admin)
+```bash
+python manage.py createsuperuser
+```
+
+
+
+### 6: 🚀 Run the development server
+```bash
 python manage.py runserver
+```
+
+---
+##🧑‍💼 Access the Admin Panel
+
+URL: http://127.0.0.1:8000/admin/
+---
+
+## 📸 Project Screenshots
+
+### 🔐 Login Pages
+<img width="1919" height="898" alt="Screenshot 2025-10-09 222814" src="https://github.com/user-attachments/assets/e7590cde-7ccc-4f4f-9d99-2882c40e0f05" />
+
+<img width="1904" height="878" alt="Screenshot 2025-10-09 222912" src="https://github.com/user-attachments/assets/b15facc6-a7e5-49f7-a5ae-ce4aa6be2fa8" />
+
+### 📊 Dashboard
+<img width="1901" height="804" alt="Screenshot 2025-10-09 223129" src="https://github.com/user-attachments/assets/56013516-f667-466f-9e6c-72cc3765ab50" />
+<img width="1893" height="911" alt="image" src="https://github.com/user-attachments/assets/23ced2e0-9102-41f4-9b29-f4d9548b173c" />
 
 
-Access the app at 👉 http://127.0.0.1:8000/
+
+
+
 
